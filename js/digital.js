@@ -95,7 +95,9 @@
       const x = (event.clientX - r.left) / r.width - 0.5;
       const y = (event.clientY - r.top) / r.height - 0.5;
       fig.classList.add('is-tilting');
-      rig.style.transform = `rotateX(${6 - y * 12}deg) rotateY(${x * 22}deg) translateY(-6px)`;
+      // the AI office screen carries small text: keep its tilt gentle so it stays readable
+      const k = fig.classList.contains('aio-device') ? 0.3 : 1;
+      rig.style.transform = `rotateX(${(6 - y * 12) * k}deg) rotateY(${x * 22 * k}deg) translateY(-6px)`;
     });
     zone.addEventListener('pointerleave', () => { fig.classList.remove('is-tilting'); rig.style.transform = ''; });
   });
@@ -324,4 +326,105 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible && !document.hidden ? play() : stop(); }).observe(hero);
   document.addEventListener('visibilitychange', () => (document.hidden || !visible ? stop() : play()));
   play();
+})();
+
+/* ---------- Our work: the AI office plays a real request, step by step ---------- */
+(() => {
+  const office = document.querySelector('[data-aio]');
+  if (!office) return;
+  const agents = Object.fromEntries([...office.querySelectorAll('[data-agent]')].map(a => [a.dataset.agent, a]));
+  const pcs = Object.fromEntries([...office.querySelectorAll('[data-pc]')].map(p => [p.dataset.pc, p]));
+  const loads = Object.fromEntries([...office.querySelectorAll('[data-load]')].map(l => [l.dataset.load, l]));
+  const kpi = Object.fromEntries([...office.querySelectorAll('[data-kpi]')].map(k => [k.dataset.kpi, k]));
+  const feed = office.querySelector('.ao-feed');
+  const tpl = [...office.querySelectorAll('.ao-tpl li')];
+  // background work keeps marketing busy; the trip request moves through the office
+  const plan = [
+    { say: 0, work: ['cs', 'mkt'] },
+    { say: 1, done: ['cs'], work: ['ceo', 'mkt'] },
+    { say: 2, done: ['cs', 'ceo'], work: ['tour', 'mkt'] },
+    { say: 3, done: ['cs', 'ceo', 'tour'], work: ['fl', 'ops'] },
+    { say: 4, done: ['cs', 'ceo', 'tour', 'fl', 'ops'], work: ['acc', 'mkt'] },
+    { say: 5, done: ['cs', 'ceo', 'tour', 'fl', 'ops', 'acc'], work: ['sales'] },
+    { say: 6, done: ['cs', 'fl', 'ops', 'acc'], meet: ['ceo', 'tour', 'sales'], work: ['mkt'] },
+    { say: 7, done: ['cs', 'fl', 'ops', 'acc', 'tour', 'sales'], wait: ['ceo'], approval: true },
+    { say: 8, done: ['cs', 'fl', 'ops', 'acc', 'tour', 'sales', 'ceo'], approved: true, finished: true }
+  ];
+  const holds = [2200, 2000, 2200, 2200, 2000, 2200, 3200, 3400, 3000];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ar = () => document.body.classList.contains('ar');
+  const num = n => (ar() ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
+  const busy = Object.fromEntries(Object.keys(agents).map(k => [k, 10 + Math.round(Math.random() * 15)]));
+  let doneToday = 14; let i = 0; let timer = 0; let visible = false;
+  const setKpi = (k, v) => {
+    if (kpi[k].dataset.v === String(v)) return;
+    kpi[k].dataset.v = String(v); kpi[k].textContent = num(v);
+    const box = kpi[k].parentElement; box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump');
+  };
+  const say = k => {
+    feed.prepend(tpl[k].cloneNode(true));
+    while (feed.children.length > 3) feed.lastElementChild.remove();
+  };
+  const show = (n, quiet) => {
+    const s = plan[n];
+    Object.entries(agents).forEach(([key, a]) => {
+      ['work', 'wait', 'done', 'meet'].forEach(state => a.classList.toggle(`is-${state}`, (s[state] || []).includes(key)));
+      const working = (s.work || []).includes(key) || (s.meet || []).includes(key);
+      pcs[key].classList.toggle('is-on', (s.work || []).includes(key));
+      pcs[key].classList.toggle('is-wait', (s.wait || []).includes(key));
+      busy[key] = working ? Math.min(96, busy[key] + 22 + Math.round(Math.random() * 14)) : Math.max(8, busy[key] - 9);
+      loads[key].style.setProperty('--w', `${busy[key]}%`);
+      loads[key].classList.toggle('is-work', working);
+    });
+    if (s.finished) doneToday += 1;
+    setKpi('people', Object.keys(agents).length);
+    setKpi('working', (s.work || []).length + (s.meet || []).length);
+    setKpi('waiting', s.approval ? 1 : 0);
+    setKpi('done', doneToday);
+    office.classList.toggle('is-approval', Boolean(s.approval));
+    office.classList.toggle('is-approved', Boolean(s.approved));
+    if (!quiet) say(s.say);
+  };
+  const tick = () => {
+    if (i === 0) feed.replaceChildren();
+    show(i);
+    timer = setTimeout(tick, holds[i]);
+    i = (i + 1) % plan.length;
+  };
+  if (reduce) { [0, 3, 5].forEach(k => say(k)); show(7, true); say(7); return; }
+  const start = () => { if (!timer && visible) tick(); };
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  new IntersectionObserver(entries => { visible = entries[0].isIntersecting; visible ? start() : stop(); }, { threshold: .2 }).observe(office);
+  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+  // keep the numbers in the right script when the language switches
+  new MutationObserver(() => Object.values(kpi).forEach(k => { if (k.dataset.v) k.textContent = num(k.dataset.v); }))
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  show(0, true);
+})();
+
+/* ---------- AI office tour: the laptop walks through every part of the system ---------- */
+(() => {
+  const office = document.querySelector('[data-aio]');
+  if (!office) return;
+  const order = [['office', 11000], ['employees', 7500], ['meetings', 9000], ['approvals', 7500], ['reports', 8000]];
+  const views = Object.fromEntries([...office.querySelectorAll('[data-view]')].map(v => [v.dataset.view, v]));
+  const tabs = [...office.querySelectorAll('[data-tab]')];
+  const caps = [...office.querySelectorAll('[data-cap]')];
+  const dots = [...office.querySelectorAll('[data-dot]')];
+  const box = office.querySelector('.ao-caps');
+  let i = 0; let timer = 0; let visible = false;
+  const go = n => {
+    const [key, ms] = order[n];
+    Object.entries(views).forEach(([k, v]) => v.classList.toggle('is-on', k === key));
+    tabs.forEach(t => t.classList.toggle('is-on', t.dataset.tab === key));
+    caps.forEach(c => c.classList.toggle('is-on', c.dataset.cap === key));
+    dots.forEach(d => d.classList.toggle('is-on', d.dataset.dot === key));
+    box.style.setProperty('--t', `${ms}ms`);
+    box.classList.remove('is-run'); void box.offsetWidth; box.classList.add('is-run');
+    timer = setTimeout(() => { i = (n + 1) % order.length; go(i); }, ms);
+  };
+  const start = () => { if (!timer && visible) go(i); };
+  const stop = () => { clearTimeout(timer); timer = 0; box.classList.remove('is-run'); };
+  new IntersectionObserver(entries => { visible = entries[0].isIntersecting; visible ? start() : stop(); }, { threshold: .2 }).observe(office);
+  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
 })();

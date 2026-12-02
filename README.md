@@ -10,6 +10,8 @@ A bilingual (Arabic / English) website for Shakalista: Egypt travel & trips from
 
 موقع ثنائي اللغة (عربي / إنجليزي) لشكليستا: رحلات وسفر داخل مصر انطلاقًا من الأقصر، وخدمات تسويق رقمي.
 
+**Live site:** https://eng-mahmoud-mokhtar.github.io/shakalista-website/
+
 ![Shakalista — home page](docs/screenshots/home-desktop.webp)
 
 </div>
@@ -24,7 +26,7 @@ A bilingual (Arabic / English) website for Shakalista: Egypt travel & trips from
 | --- | --- |
 | `index.html` | الرئيسية: البانر، عوالم شكليستا، خريطة مصر، الحلول الرقمية والهدايا |
 | `travel.html` | السفر والرحلات: خريطة تفاعلية لـ 23 وجهة مع «رحلتي»، وخدمات الرحلات النيلية والطيران والتنقلات |
-| `digital.html` | التسويق الرقمي: إدارة منصات التواصل، الحملات الإعلانية، المواقع، التطبيقات والهوية البصرية |
+| `digital.html` | التسويق الرقمي: إدارة منصات التواصل، الحملات الإعلانية، المواقع، التطبيقات والهوية البصرية، ومن أعمالنا: **Shakalista AI Office** |
 | `story.html` | قصتنا: حكاية أحمد «شَكَل» وإرث شكليستا |
 | `contact.html` | تواصل معنا: نموذج يصل مباشرة إلى البريد، مع واتساب وفيسبوك وإنستجرام |
 
@@ -46,6 +48,12 @@ A bilingual (Arabic / English) website for Shakalista: Egypt travel & trips from
 - **Motion** with GSAP + ScrollTrigger, respecting `prefers-reduced-motion`; heavy ambient effects are turned off on phones.
 - **Performance**: WebP images sized to their display, small copies for device mock-ups, preloaded fonts, no horizontal overflow on any screen size.
 - **Responsive**: checked at 390px (phone), 768px (tablet) and desktop.
+
+## Deployment · النشر
+
+The site deploys automatically to **GitHub Pages** on every push to `main`, through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It publishes only the site files (pages, `css/`, `js/`, `assets/`).
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Run locally · التشغيل محليًا
 
