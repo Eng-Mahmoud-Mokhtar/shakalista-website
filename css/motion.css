@@ -1,0 +1,117 @@
+/* =========================================================
+   Shakalista motion layer
+   Loaded after style.css on every page. Everything here
+   degrades to a normal static page without JS or with
+   prefers-reduced-motion.
+   ========================================================= */
+
+/* ---------- Scroll progress ---------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1001;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+body.ar .scroll-progress { transform-origin: right; }
+
+/* ---------- Word reveal ---------- */
+.sw { display: inline-block; white-space: nowrap; will-change: transform, opacity, filter; }
+html.motion .reveal-pending .sw { opacity: 0; }
+
+/* Scroll-scrubbed paragraph (words light up while scrolling) */
+.scrub .sw { opacity: .16; will-change: opacity; }
+html:not(.motion) .scrub .sw { opacity: 1; }
+
+/* ---------- Travel: expanding image ---------- */
+.tvx { position: relative; background: var(--paper); color: #f6f0e2; }
+.tvx-stage { position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; place-items: center; }
+.tvx-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(14% 18% 14% 18% round 18px);
+  will-change: clip-path;
+}
+html:not(.motion) .tvx-media { clip-path: none; }
+.tvx-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); will-change: transform; }
+html:not(.motion) .tvx-media img { transform: none; }
+.tvx-media::after { position: absolute; inset: 0; background: linear-gradient(rgba(20, 17, 12, .38), rgba(20, 17, 12, .38)), radial-gradient(ellipse at center, rgba(20, 17, 12, .25), rgba(20, 17, 12, .7)); content: ""; }
+.tvx-copy { position: relative; z-index: 2; width: min(1000px, calc(100% - 40px)); text-align: center; }
+.tvx-copy .kicker { justify-content: center; color: var(--gold-light); text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+.tvx-copy .kicker::before { display: none; }
+.tvx-title {
+  margin: 0;
+  color: #fffaf0;
+  font-family: var(--serif);
+  font-size: clamp(2.3rem, 6vw, 5.4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, .45);
+  text-wrap: balance;
+}
+body.ar .tvx-title { font-family: var(--arabic); font-size: clamp(2.2rem, 5.6vw, 4.8rem); font-weight: 700; line-height: 1.4; }
+
+/* ---------- Travel: stacked cards ---------- */
+.tvl { background: var(--paper-deep); }
+.tvl-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(20px, 5vw, 80px); align-items: end; margin-bottom: clamp(36px, 5vw, 60px); }
+.tvl-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(2rem, 4.2vw, 3.6rem); font-weight: 400; line-height: 1.1; }
+body.ar .tvl-head h2 { font-family: var(--arabic); font-size: clamp(1.9rem, 3.8vw, 3.1rem); font-weight: 700; line-height: 1.4; }
+.tvl-head p { margin: 0; color: var(--text-muted); line-height: 1.85; }
+
+.stack { display: grid; gap: 28px; }
+.stack-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: min(520px, 72vh);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--paper-light);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(33, 27, 17, .08);
+}
+.stack-media { position: relative; min-height: 280px; overflow: hidden; }
+.stack-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stack-media img.focus-ship { object-position: 62% 55%; }
+.stack-body { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 4vw, 56px); }
+.stack-num { margin-bottom: 18px; color: var(--gold); font-family: var(--serif); font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: 1; opacity: .85; }
+.stack-body h3 { margin: 0 0 14px; font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 400; line-height: 1.2; }
+body.ar .stack-body h3 { font-family: var(--arabic); font-size: clamp(1.35rem, 2.2vw, 1.9rem); font-weight: 700; line-height: 1.5; }
+.stack-body p { margin: 0 0 22px; color: var(--text-muted); line-height: 1.85; }
+.stack-body .dsx-tags { margin-top: 0; }
+.stack-body .dsx-tags li { border-color: var(--rule); background: var(--paper); color: var(--ink-soft); }
+.stack-body .dsx-cta { margin-top: 28px; }
+
+/* ---------- Generic parallax media ---------- */
+.px-img { will-change: transform; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .tvl-head { grid-template-columns: 1fr; align-items: start; }
+  .stack-card { grid-template-columns: 1fr; min-height: 0; }
+  .stack-media { min-height: 0; aspect-ratio: 16 / 10; }
+  .stack-num { margin-bottom: 10px; font-size: 2rem; }
+}
+@media (max-width: 640px) {
+  .tvx-media { clip-path: inset(18% 8% 18% 8% round 18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvx-media { clip-path: none; }
+  .tvx-media img { transform: none; }
+  .scrub .sw, html.motion .reveal-pending .sw { opacity: 1; }
+}
+
+/* ---------- Story timeline: the line draws as you read ---------- */
+html.motion .tl { position: relative; border-inline-start-color: rgba(185, 145, 77, .2); }
+.tl-line { position: absolute; top: 0; bottom: 0; inset-inline-start: -1px; width: 2px; background: linear-gradient(var(--gold-light), var(--gold)); transform: scaleY(0); transform-origin: top; }
+.ev { position: relative; }
+html.motion .ev::before { position: absolute; top: .55em; inset-inline-start: -40px; width: 11px; height: 11px; border: 2px solid var(--gold); border-radius: 50%; background: var(--paper); content: ""; transition: background-color .4s ease, transform .4s ease; }
+html.motion .ev.is-lit::before { background: var(--gold); transform: scale(1.15); }
