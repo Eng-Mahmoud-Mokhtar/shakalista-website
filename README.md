@@ -51,9 +51,17 @@ A bilingual (Arabic / English) website for Shakalista: Egypt travel & trips from
 
 ## Deployment · النشر
 
-The site deploys automatically to **GitHub Pages** on every push to `main`, through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It publishes only the site files (pages, `css/`, `js/`, `assets/`).
+The site deploys automatically to **GitHub Pages** on every push to `main`, through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds `dist/` and publishes it.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Build · البناء
+
+```bash
+node scripts/build.mjs
+```
+
+Creates `dist/`: the five pages, `js/`, minified CSS, and only the assets the site references. The build fails if a page points to a missing file.
 
 ## Run locally · التشغيل محليًا
 

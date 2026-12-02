@@ -26,11 +26,13 @@ jobs:
       - name: Check out the site
         uses: actions/checkout@v4
 
-      - name: Prepare the files to publish
-        run: |
-          mkdir _site
-          cp -r index.html travel.html digital.html story.html contact.html css js assets _site/
-          touch _site/.nojekyll
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build dist
+        run: node scripts/build.mjs
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -38,7 +40,7 @@ jobs:
       - name: Upload the site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
       - name: Deploy
         id: deployment
