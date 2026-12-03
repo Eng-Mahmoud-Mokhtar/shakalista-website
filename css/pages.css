@@ -184,8 +184,14 @@ body.ar .skm-card-name { font-family: var(--arabic-sans); font-size: 13px; font-
 .skm-card:focus-visible .skm-card-ph { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px var(--gold); }
 .skm-card.in-journey .skm-card-ph { border-color: #e8c46c; }
 .skm-card { transition: opacity .35s ease; }
-/* Names hide on small screens until you zoom in, so the map stays readable */
-@media (max-width: 760px) { .skm:not(.is-zoomed) .skm-card-name { display: none; } }
+/* Phones: smaller pins and names so every destination stays readable */
+@media (max-width: 760px) {
+  .skm-card-ph { top: -16px; left: -16px; width: 32px; height: 32px; border-width: 1.5px; box-shadow: 0 4px 10px rgba(0, 0, 0, .5), 0 0 0 3px rgba(17, 14, 10, .5); }
+  .skm-card-name { top: -10px; padding: 1px 6px; font-size: 10px; }
+  body.ar .skm-card-name { font-size: 10.5px; }
+  .skm-card.side-r .skm-card-name { left: 19px; }
+  .skm-card.side-l .skm-card-name { right: 19px; }
+}
 
 /* Intro: map fades in, cards arrive north → south with a bounce */
 .skm:not(.is-static) .skm-svg { opacity: 0; transition: opacity 1s ease; }
@@ -1976,3 +1982,23 @@ body.ar .ao-timer s { margin-inline-start: auto; }
 
 /* map: one finger scrolls the page, two fingers move the map; full screen takes every gesture */
 .skm:fullscreen .skm-stage, .skm.is-full .skm-stage { touch-action: none; }
+
+/* =========================================================
+   Travel map on tablets & phones: a normal page section.
+   The map sits at a comfortable height and the list follows it,
+   so the page always scrolls; full screen still gives the whole screen to the map.
+   ========================================================= */
+@media (max-width: 1024px) {
+  .skm { height: auto; min-height: 0; padding-bottom: 0; grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .skm-stage { height: 62svh; min-height: 360px; max-height: 640px; }
+  .skm-side { position: static; z-index: auto; max-height: none; border: 0; border-top: 1px solid rgba(223, 196, 127, .2); border-radius: 0; box-shadow: none; transform: none; visibility: visible; transition: none; }
+  .skm.sheet-open .skm-side { transform: none; box-shadow: none; }
+  .skm-sheet-close, .skm-tabbar { display: none; }
+  .skm-tabs { display: grid; position: sticky; z-index: 3; top: 68px; background: #2a2218; }
+  .skm-panes { overflow: visible; max-height: none; padding: 14px var(--gutter, 16px) 28px; }
+  .skm-controls { bottom: 14px; }
+  /* full screen: only the map */
+  .skm:fullscreen, .skm.is-full { grid-template-rows: 1fr; }
+  .skm:fullscreen .skm-side, .skm.is-full .skm-side { display: none; }
+  .skm:fullscreen .skm-stage, .skm.is-full .skm-stage { height: 100%; max-height: none; }
+}
