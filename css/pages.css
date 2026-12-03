@@ -2094,3 +2094,7 @@ section:not(.skm) .wrap > p, .sp-sub, .svc-hero-close, .aio-tag, .ct-note { text
 .home-story .btn.fill:hover, .home-story .btn.fill:focus-visible { background: #fffaf0; border-color: var(--gold); color: var(--ink); outline: none; }
 .home-story .split > .rv:not(.frame) h2 { margin: 14px 0 16px; }
 .home-story .split > .rv:not(.frame) p { margin: 0 0 24px; }
+/* phones: "Read the full story" spans the full width */
+@media (max-width: 760px) {
+  .home-story .split > .rv:not(.frame) .btn { display: flex; width: 100%; justify-content: center; }
+}
