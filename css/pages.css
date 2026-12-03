@@ -1561,7 +1561,7 @@ body.ar .stx-c .hc-e { transform-origin: 100% 50%; }
 .stx-phone .stx-layer.is-on { opacity: 1; }
 .stx-phone .stx-layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 6s ease-out; }
 .stx-phone .stx-layer.is-on img { transform: none; }
-.stx-phone .stx-white { display: grid; padding: 0; background: #fff; place-items: center; }
+.stx-phone .stx-white { display: grid; padding: 0; background: var(--ink); place-items: center; }
 .stx-phone .stx-white img { position: static; width: 72%; height: auto; object-fit: contain; transform: none; }
 .hc-f .stx-av img { display: block; width: 74%; height: auto; object-fit: contain; }
 .stx-user { z-index: 3; }

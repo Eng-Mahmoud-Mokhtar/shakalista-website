@@ -973,8 +973,7 @@ html.pre-ar body { visibility: hidden; animation: pre-ar-failsafe 0s linear 1s f
 }
 html.no-intro #intro, #intro.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .intro-in { display: grid; justify-items: center; gap: 18px; animation: intro-rise .8s cubic-bezier(.22, 1, .36, 1) both; }
-.intro-in img { width: 96px; height: 96px; object-fit: contain; }
-.intro-word { font-family: var(--arabic); font-size: .82rem; letter-spacing: .12em; opacity: .85; }
+.intro-in img { display: block; width: auto; height: min(300px, 48vh); max-width: 80vw; object-fit: contain; }
 .intro-bar { position: relative; width: 140px; height: 1px; overflow: hidden; background: rgba(223, 196, 127, .2); }
 .intro-bar i { position: absolute; inset: 0; background: var(--gold-light); transform: scaleX(0); transform-origin: right; animation: intro-fill 1.4s cubic-bezier(.65, 0, .35, 1) .15s forwards; }
 html:not([dir="rtl"]) .intro-bar i { transform-origin: left; }

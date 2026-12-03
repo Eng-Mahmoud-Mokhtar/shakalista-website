@@ -24,7 +24,7 @@ if (intro) {
 
 const nav = document.querySelector('nav');
 const navLogo = nav?.querySelector(':scope > a .logo-img');
-if (navLogo) navLogo.src = 'assets/brand-mark.webp';
+if (navLogo) navLogo.src = 'assets/intro-logo.webp';
 let scrollUpdatePending = false;
 const setNav = () => {
   if (scrollUpdatePending) return;
@@ -166,6 +166,7 @@ document.querySelectorAll('video').forEach(video => {
 // Official portrait logo used for every visible logo and browser tab.
 const newLogo = 'assets/brand-mark.webp';
 document.querySelectorAll('img').forEach(img => {
+  if (img === navLogo) return;
   if (img.classList.contains('logo-img') || img.src.includes('WhatsApp_Image_2026-11-24')) {
     img.src = newLogo;
   }
