@@ -57,6 +57,8 @@ for (const ref of refs) {
   assetBytes += statSync(src).size;
 }
 writeFileSync(join(out, '.nojekyll'), '');
+// clean addresses (/digital instead of /digital.html) on Apache hosts
+if (existsSync(join(root, '.htaccess'))) cpSync(join(root, '.htaccess'), join(out, '.htaccess'));
 
 if (missing.length) {
   console.error('Missing files referenced by the site:\n  ' + missing.join('\n  '));

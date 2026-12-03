@@ -9,7 +9,7 @@
 (() => {
   const MAP = window.EGYPT_MAP;
   const DESTS = window.SKM_DESTINATIONS || [];
-  const CFG = Object.assign({ whatsappNumber: '', booking: { url: 'contact.html', endpoint: '' }, defaultNights: 2, maxNights: 14, storageKey: 'shakalista-journey' }, window.SKM_CONFIG || {});
+  const CFG = Object.assign({ whatsappNumber: '', booking: { url: 'contact', endpoint: '' }, defaultNights: 2, maxNights: 14, storageKey: 'shakalista-journey' }, window.SKM_CONFIG || {});
   if (!MAP || !DESTS.length) return;
 
   const W = MAP.w;
@@ -697,7 +697,7 @@
     const labels = [];
     DESTS.forEach((d, i) => {
       const [x, y] = P(d.lat, d.lon);
-      const a = sv('a', { href: `travel.html#${d.id}`, class: `t-dot${d.home ? ' is-home' : ''}`, style: `--i:${i}` }, dots);
+      const a = sv('a', { href: `travel#${d.id}`, class: `t-dot${d.home ? ' is-home' : ''}`, style: `--i:${i}` }, dots);
       sv('circle', { cx: x, cy: y, r: 16, class: 'hit' }, a);
       sv('circle', { cx: x, cy: y, r: 6, class: 'dot' }, a);
       const t = sv('text', { x: x + (d.side === 'l' ? -12 : 12), y: y + 5, 'text-anchor': d.side === 'l' ? 'end' : 'start' }, a);

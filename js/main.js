@@ -192,7 +192,7 @@ function applyArabicMenuOrder(ar) {
   const langItem = menu.querySelector('.lang')?.closest('li');
   const linkItems = [...menu.querySelectorAll('li')].filter(item => item !== langItem);
   const getItem = (href) => linkItems.find(item => item.querySelector(`a[href="${href}"]`));
-  const desired = [getItem('index.html'), getItem('story.html'), getItem('digital.html'), getItem('travel.html'), getItem('contact.html'), langItem];
+  const desired = [getItem('./'), getItem('story'), getItem('digital'), getItem('travel'), getItem('contact'), langItem];
   desired.filter(Boolean).forEach(item => menu.appendChild(item));
 }
 
@@ -203,6 +203,10 @@ applyLanguage = function(ar) {
 };
 applyArabicMenuOrder(isArabic);
 
+// Clean addresses: an old link like /digital.html shows as /digital (and /index.html as /)
+if (/\.html$/.test(location.pathname)) {
+  history.replaceState(history.state, '', location.pathname.replace(/index\.html$/, '').replace(/\.html$/, '') + location.search + location.hash);
+}
 const pageName = window.location.pathname.split('/').pop()?.replace('.html', '') || 'index';
 document.querySelector('.ph')?.classList.add(`ph-${pageName}`);
 
@@ -427,18 +431,18 @@ if (siteFooter) {
   brand.append(tagline, description);
 
   const explore = footerColumn('Explore', 'استكشفوا', [
-    ['Home', 'الرئيسية', 'index.html'],
-    ['Our Story', 'قصتنا', 'story.html'],
-    ['Digital Marketing', 'التسويق الرقمي', 'digital.html'],
-    ['Travel & Trips', 'السفر والرحلات', 'travel.html'],
-    ['Contact', 'تواصلوا معنا', 'contact.html']
+    ['Home', 'الرئيسية', './'],
+    ['Our Story', 'قصتنا', 'story'],
+    ['Digital Marketing', 'التسويق الرقمي', 'digital'],
+    ['Travel & Trips', 'السفر والرحلات', 'travel'],
+    ['Contact', 'تواصلوا معنا', 'contact']
   ]);
   const discover = footerColumn('Discover', 'اكتشفوا', [
-    ['Egypt on the map', 'مصر على الخريطة', 'travel.html'],
-    ['Nile cruises & tours', 'رحلات النيل والجولات', 'travel.html'],
-    ['Social media & ads', 'السوشيال ميديا والإعلانات', 'digital.html'],
-    ['Websites & apps', 'المواقع والتطبيقات', 'digital.html'],
-    ['Handmade gifts & keepsakes', 'الهدايا والتذكارات اليدوية', 'travel.html#gifts']
+    ['Egypt on the map', 'مصر على الخريطة', 'travel'],
+    ['Nile cruises & tours', 'رحلات النيل والجولات', 'travel'],
+    ['Social media & ads', 'السوشيال ميديا والإعلانات', 'digital'],
+    ['Websites & apps', 'المواقع والتطبيقات', 'digital'],
+    ['Handmade gifts & keepsakes', 'الهدايا والتذكارات اليدوية', 'travel#gifts']
   ]);
   // Get in touch: icons only, each with an accessible name
   const contact = footerColumn('Get in touch', 'تواصلوا معنا', []);
@@ -479,10 +483,12 @@ window.addEventListener('storage', event => {
 // Prefetch internal pages on hover/touch so the next page opens instantly.
 const prefetched = new Set();
 const prefetchPage = event => {
-  const link = event.target.closest?.('a[href$=".html"]');
+  const link = event.target.closest?.('a[href]');
   if (!link || link.target === '_blank') return;
   const url = new URL(link.href, location.href);
-  if (url.origin !== location.origin || url.pathname === location.pathname || prefetched.has(url.pathname)) return;
+  // only our own pages (clean names like "story", or the home "./"), not files such as images
+  const isPage = !/\.[a-z0-9]+$/i.test(url.pathname) || url.pathname.endsWith('.html');
+  if (!isPage || url.origin !== location.origin || url.pathname === location.pathname || prefetched.has(url.pathname)) return;
   prefetched.add(url.pathname);
   const hint = document.createElement('link');
   hint.rel = 'prefetch';

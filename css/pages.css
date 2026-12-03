@@ -2069,3 +2069,18 @@ footer a.is-ig:hover { background: linear-gradient(45deg, #f09433, #dc2743 55%, 
   footer .footer-brand, footer .wrap > div:last-child { grid-column: 1 / -1; }
   footer h3 { margin-bottom: 12px; }
 }
+
+/* =========================================================
+   Paragraphs: justified lines (every line starts and ends together),
+   no single word left alone on the last line
+   ========================================================= */
+section:not(.skm) p { text-align: justify; text-wrap: pretty; }
+body:not(.ar) section:not(.skm) p { -webkit-hyphens: auto; hyphens: auto; }
+/* centred blocks keep their last line centred */
+:is(.aio-head, .cta2-side, .ed-intro, .svc-head, .svc-hero-txt, .tm3-desc, .tvs-body, .w3-head, .cta-big, .st-share, .st-mem, .aio-foot, .ct-form) p,
+section:not(.skm) .wrap > p, .sp-sub, .svc-hero-close, .aio-tag, .ct-note { text-align-last: center; }
+
+/* home map section: tags in an even 2 x 2 grid, buttons the same width beneath */
+.hm-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hm-routes li { padding: 9px 12px; text-align: center; }
+.hm-map-copy .cta { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; gap: 10px; }

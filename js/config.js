@@ -13,7 +13,7 @@ window.SKM_CONFIG = {
   booking: {
     // Page that receives the trip request as query parameters
     // (destinations, nights, name, email, phone, date, adults, children, message, lang)
-    url: 'contact.html',
+    url: 'contact',
     // Optional: an API endpoint. When set, the form is sent as a JSON POST
     // and a confirmation is shown instead of opening the page above.
     endpoint: ''

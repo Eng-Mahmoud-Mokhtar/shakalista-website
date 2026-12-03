@@ -1,0 +1,17 @@
+# Clean page addresses on Apache hosts (e.g. shakalista.com):
+#   /digital  -> serves digital.html
+#   /digital.html (old links) -> redirects to /digital
+# GitHub Pages already serves /digital without this file.
+Options -MultiViews
+RewriteEngine On
+
+# old links with .html -> clean address (index.html -> folder root)
+RewriteCond %{THE_REQUEST} \s/+(.*?/)?index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# clean address -> the matching .html page
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
