@@ -440,12 +440,24 @@ if (siteFooter) {
     ['Websites & apps', 'المواقع والتطبيقات', 'digital.html'],
     ['Handmade gifts & keepsakes', 'الهدايا والتذكارات اليدوية', 'travel.html#gifts']
   ]);
-  const contact = footerColumn('Get in touch', 'تواصلوا معنا', [
-    ['Shakalista-eg.com', 'Shakalista-eg.com', 'https://shakalista-eg.com', true],
-    ['WhatsApp', 'واتساب', 'https://wa.me/201006089554', true],
-    ['Facebook', 'فيسبوك', 'https://www.facebook.com/profile.php?id=61583147832233', true],
-    ['Instagram · @shak_alist', 'إنستجرام · @shak_alist', 'https://www.instagram.com/shak_alist', true]
-  ]);
+  // Get in touch: icons only, each with an accessible name
+  const contact = footerColumn('Get in touch', 'تواصلوا معنا', []);
+  const socials = document.createElement('div');
+  socials.className = 'footer-socials';
+  [
+    ['Website', 'Shakalista-eg.com', 'https://shakalista-eg.com', 'is-web'],
+    ['WhatsApp', 'WhatsApp', 'https://wa.me/201006089554', 'is-wa'],
+    ['Facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61583147832233', 'is-fb'],
+    ['Instagram', 'Instagram @shak_alist', 'https://www.instagram.com/shak_alist', 'is-ig']
+  ].forEach(([icon, label, href, cls]) => {
+    const a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.className = `footer-social ${cls}`;
+    a.setAttribute('aria-label', label); a.title = label;
+    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${contactIcons[icon]}</svg>`;
+    socials.append(a);
+  });
+  contact.append(socials);
   content.append(brand, explore, discover, contact);
   siteFooter.replaceChildren(content);
 

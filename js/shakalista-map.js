@@ -92,6 +92,9 @@
      ========================================================= */
   function drawMap(svg, { animated }) {
     const defs = sv('defs', {}, svg);
+    const sea = sv('linearGradient', { id: 'skm-sea', x1: 0, y1: 0, x2: 0.4, y2: 1 }, defs);
+    sv('stop', { offset: 0, 'stop-color': '#2c7d99' }, sea);
+    sv('stop', { offset: 1, 'stop-color': '#174f66' }, sea);
     const land = sv('linearGradient', { id: 'skm-land', x1: 0, y1: 0, x2: 0.3, y2: 1 }, defs);
     sv('stop', { offset: 0, 'stop-color': '#5a4a30' }, land);
     sv('stop', { offset: 1, 'stop-color': '#3e3222' }, land);
@@ -120,6 +123,8 @@
     sv('path', { d: 'M-1 -2 L-1 -13 L7 -3 Z', class: 'boat-sail' }, yacht);
 
     const g = (cls, parent = svg) => sv('g', { class: cls }, parent);
+    // the Mediterranean and the Red Sea: everything that is not land
+    sv('rect', { x: -W, y: -H, width: W * 3, height: H * 3, class: 'm-sea', fill: 'url(#skm-sea)' }, svg);
     const neighbors = g('m-neighbors');
     MAP.neighbors.forEach(d => sv('path', { d }, neighbors));
     if (animated) sv('ellipse', { cx: 260, cy: 470, rx: 260, ry: 210, fill: 'url(#skm-sun)', class: 'm-sunlight' }, svg);
@@ -367,8 +372,11 @@
         target = { ...view }; dragMoved = true; render();
       } else if (drag) {
         const dx = event.clientX - drag.x; const dy = event.clientY - drag.y;
-        // at full view, one finger on a phone belongs to the page scroll: leave it to the browser
-        if (drag.touch && !mapOwnsGestures() && !root.classList.contains('is-panning')) return;
+        if (drag.touch && !mapOwnsGestures() && !root.classList.contains('is-panning')) {
+          // sideways swipes move the map; up/down swipes are left to the page scroll
+          if (!drag.axis && Math.abs(dx) + Math.abs(dy) > 6) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (drag.axis !== 'x') return;
+        }
         if (!dragMoved && Math.abs(dx) + Math.abs(dy) > 5) { dragMoved = true; try { stage.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ } }
         if (!dragMoved) return;
         const now = performance.now();
