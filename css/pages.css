@@ -2002,3 +2002,15 @@ body.ar .ao-timer s { margin-inline-start: auto; }
   .skm:fullscreen .skm-side, .skm.is-full .skm-side { display: none; }
   .skm:fullscreen .skm-stage, .skm.is-full .skm-stage { height: 100%; max-height: none; }
 }
+/* zoomed in: the map takes one-finger drags in every direction */
+.skm.is-panning .skm-stage { touch-action: none; }
+@media (max-width: 1024px) {
+  /* the box has the map's own proportions, so the whole of Egypt shows at once */
+  .skm-stage { height: auto; min-height: 0; max-height: none; aspect-ratio: 1000 / 907; }
+}
+@media (max-width: 1024px) { .skm:fullscreen .skm-stage, .skm.is-full .skm-stage { aspect-ratio: auto; height: 100%; } }
+@media (max-width: 760px) {
+  /* zoom buttons: a small row in the empty south-west corner, clear of the Nile and the Red Sea */
+  .skm-controls { right: auto; bottom: 8px; left: 8px; grid-template-columns: repeat(2, 36px); gap: 5px; }
+  .skm-ctrl { width: 36px; height: 36px; border-radius: 10px; }
+}

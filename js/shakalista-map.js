@@ -262,8 +262,8 @@
     let B = 0; let view = { s: 1, x: 0, y: 0 }; let target = { s: 1, x: 0, y: 0 }; let raf = 0; let dragMoved = false;
     const MAX = 6;
     const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
-    const minScale = () => (coarse && stage.clientWidth < 760 ? coverScale() : 1);
-    const coverScale = () => { const { w, h: hh } = stageSize(); return Math.max(1, Math.max(w / B, hh / (B * H / W))); };
+    // the whole map always fits on screen; zoom in from there
+    const minScale = () => 1;
     function fitBase() {
       const { w, h: hh } = stageSize();
       B = Math.min(w, hh * W / H);
@@ -282,6 +282,8 @@
       canvas.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.s})`;
       root.style.setProperty('--inv', (1 / view.s).toFixed(4));
       root.classList.toggle('is-zoomed', view.s > 1.6);
+      // zoomed in: one finger drags the map; at full view one finger scrolls the page
+      root.classList.toggle('is-panning', view.s > minScale() + 0.02);
     }
     function animateTo(next, instant = false) {
       target = clamp(next);
@@ -306,8 +308,7 @@
       fitBase();
       const s2 = minScale();
       const { w, h: hh } = stageSize();
-      // phones open zoomed to fill, centred on the Nile Valley
-      const cx = s2 > 1 ? 560 : W / 2; const cy = s2 > 1 ? 420 : H / 2;
+      const cx = W / 2; const cy = H / 2;
       animateTo({ s: s2, x: w / 2 - (cx / W) * B * s2, y: hh / 2 - (cy / W) * B * s2 }, !smooth);
     }
     function focusPoints(ids, pad = 120) {
@@ -366,8 +367,8 @@
         target = { ...view }; dragMoved = true; render();
       } else if (drag) {
         const dx = event.clientX - drag.x; const dy = event.clientY - drag.y;
-        // one finger on a phone belongs to the page scroll: leave it to the browser
-        if (drag.touch && !mapOwnsGestures()) return;
+        // at full view, one finger on a phone belongs to the page scroll: leave it to the browser
+        if (drag.touch && !mapOwnsGestures() && !root.classList.contains('is-panning')) return;
         if (!dragMoved && Math.abs(dx) + Math.abs(dy) > 5) { dragMoved = true; try { stage.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ } }
         if (!dragMoved) return;
         const now = performance.now();
