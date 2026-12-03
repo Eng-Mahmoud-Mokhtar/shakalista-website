@@ -2098,3 +2098,6 @@ section:not(.skm) .wrap > p, .sp-sub, .svc-hero-close, .aio-tag, .ct-note { text
 @media (max-width: 760px) {
   .home-story .split > .rv:not(.frame) .btn { display: flex; width: 100%; justify-content: center; }
 }
+/* home digital section: the laptop stands alone, centred */
+.hm-devices .dev-laptop, body.ar .hm-devices .dev-laptop { width: min(620px, 94%); margin-inline: auto; }
+@media (max-width: 760px) { .hm-devices { padding: 8px 0 20px; } }
