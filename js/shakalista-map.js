@@ -44,8 +44,6 @@
     priceNote: ['Prices and availability are confirmed on enquiry.', 'الأسعار والتوافر يتم تأكيدها عند الاستفسار.'],
     zoomIn: ['Zoom in', 'تكبير'], zoomOut: ['Zoom out', 'تصغير'], home: ['Reset view', 'العرض الكامل'], full: ['Full screen', 'ملء الشاشة'],
     hint: ['Drag to move · scroll or pinch to zoom', 'اسحب للتنقل · مرّر أو قرّب بإصبعين للتكبير'],
-    touchHint: ['Use two fingers to move the map', 'استخدم إصبعين لتحريك الخريطة'],
-    wheelHint: ['Hold Ctrl (⌘ on Mac) and scroll to zoom the map', 'اضغط Ctrl (أو ⌘ على ماك) مع التمرير لتكبير الخريطة'],
     ourHome: ['our home', 'مقرّنا'], photo: ['Photo', 'صورة'],
     waHello: ['Hello Shakalista, I would like to ask about a trip:', 'مرحبًا شكليستا، أرغب في الاستفسار عن رحلة:'],
     waName: ['Name', 'الاسم'], waDate: ['Arrival', 'الوصول'], waPeople: ['Travellers', 'المسافرون'], waAdults: ['adults', 'بالغين'], waChildren: ['children', 'أطفال']
@@ -326,21 +324,12 @@
 
     // The map shares the page with the scroll: one finger (or a plain mouse wheel) scrolls the page,
     // two fingers (or Ctrl/⌘ + wheel, or a trackpad pinch) move and zoom the map. Full screen takes every gesture.
-    const gestureHint = h('div', { class: 'skm-gesture', 'aria-hidden': 'true' });
-    stage.append(gestureHint);
-    let hintTimer = 0;
-    const showHint = key => {
-      gestureHint.textContent = s(key);
-      gestureHint.classList.add('is-on');
-      clearTimeout(hintTimer);
-      hintTimer = window.setTimeout(() => gestureHint.classList.remove('is-on'), 1600);
-    };
     const mapOwnsGestures = () => root.classList.contains('is-full') || (document.fullscreenElement || document.webkitFullscreenElement) === root;
     // with two fingers down, stop the page from scrolling so the pinch/pan reaches the map
     stage.addEventListener('touchmove', event => { if (event.touches.length > 1) event.preventDefault(); }, { passive: false });
 
     stage.addEventListener('wheel', event => {
-      if (!mapOwnsGestures() && !event.ctrlKey && !event.metaKey) { showHint('wheelHint'); return; }
+      if (!mapOwnsGestures() && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const r = stage.getBoundingClientRect();
       zoomAt(event.clientX - r.left, event.clientY - r.top, target.s * Math.exp(-event.deltaY * 0.0018));
@@ -377,11 +366,8 @@
         target = { ...view }; dragMoved = true; render();
       } else if (drag) {
         const dx = event.clientX - drag.x; const dy = event.clientY - drag.y;
-        // one finger on a phone belongs to the page scroll: leave it to the browser and explain how to move the map
-        if (drag.touch && !mapOwnsGestures()) {
-          if (!drag.hinted && Math.abs(dx) + Math.abs(dy) > 12) { drag.hinted = true; showHint('touchHint'); }
-          return;
-        }
+        // one finger on a phone belongs to the page scroll: leave it to the browser
+        if (drag.touch && !mapOwnsGestures()) return;
         if (!dragMoved && Math.abs(dx) + Math.abs(dy) > 5) { dragMoved = true; try { stage.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ } }
         if (!dragMoved) return;
         const now = performance.now();
