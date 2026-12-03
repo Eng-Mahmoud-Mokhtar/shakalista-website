@@ -2025,3 +2025,40 @@ footer a.is-web:hover { background: var(--gold); border-color: var(--gold); }
 footer a.is-wa:hover { background: #25d366; border-color: #25d366; }
 footer a.is-fb:hover { background: #1877f2; border-color: #1877f2; }
 footer a.is-ig:hover { background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888); border-color: #dc2743; }
+
+/* =========================================================
+   Buttons side by side: always equal widths (all screens)
+   ========================================================= */
+.hm-copy .cta, .dg-copy .cta, .hm-map-copy .cta, .cta2-actions { display: inline-grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 12px; }
+.hm-copy .cta .btn, .dg-copy .cta .btn, .hm-map-copy .cta .btn, .cta2-actions > * { justify-content: center; text-align: center; white-space: nowrap; }
+
+/* contact: "Contact us" on one line */
+.ctx-hero .hm-title .line { display: inline; }
+
+/* =========================================================
+   Phones: one clean type scale, equal full-width button rows
+   ========================================================= */
+@media (max-width: 760px) {
+  .sec { padding-block: 56px; }
+
+  /* page titles */
+  .hm-title, .dg-hero .dg-copy h1 { font-size: 2.1rem !important; }
+
+  /* section titles: one size everywhere */
+  section:not(.skm) h2:not(.ao-vh *) { font-size: 1.85rem !important; line-height: 1.3 !important; margin-bottom: 14px; text-wrap: balance; }
+  body:not(.ar) section:not(.skm) h2 { line-height: 1.15 !important; }
+
+  /* sub-titles: clearly below the section titles */
+  .ed-txt h3, .st-ev h3, .tvs-body h3, .svc-card h3 { font-size: 1.3rem !important; line-height: 1.45; }
+
+  /* body copy */
+  section:not(.skm) p { font-size: 1rem; line-height: 1.85; }
+  .ed-lead { font-size: 1.06rem !important; }
+  .svc-hero-close, .aio-tag, .st-mem-close { font-size: 1.15rem !important; line-height: 1.6 !important; }
+  .ct-note { font-size: .82rem !important; }
+
+  /* every row of buttons: same width, side by side, filling the line */
+  .hm-copy .cta, .dg-copy .cta, .hm-map-copy .cta, .cta2-actions { display: grid; width: 100%; gap: 10px; }
+  .btn { min-height: 48px; padding-inline: 14px; font-size: .78rem; }
+  body.ar .btn { font-size: .95rem; }
+}
