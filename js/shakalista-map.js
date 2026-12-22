@@ -585,6 +585,7 @@
       dialog.hidden = false;
       document.body.classList.add('skm-lock');
       history.replaceState(null, '', `#${id}`);
+      root.dispatchEvent(new CustomEvent('skm:open', { bubbles: true, detail: { id } }));
       const box = dialog.querySelector('.skm-dialog-box'); if (box) box.scrollTop = 0;
       window.setTimeout(() => { dialog.querySelector('.skm-x')?.focus({ preventScroll: true }); if (box) box.scrollTop = 0; }, 30);
     }
@@ -683,8 +684,16 @@
       open: id => openDest(id),
       add: id => { if (byId[id] && !inJourney(id)) toggleStop(id); },
       setLang: lang => { const ar = lang === 'ar'; if (ar !== isAr() && typeof window.applyLanguage === 'function') { window.applyLanguage(ar); try { localStorage.setItem('shakalista-lang', ar ? 'ar' : 'en'); } catch (e) { /* ignore */ } } },
-      journey: () => state.journey.map(j => ({ ...j }))
+      journey: () => state.journey.map(j => ({ ...j })),
+      // used by the travel page sections (governorates, packages)
+      focus: ids => { const ok = (ids || []).filter(i => byId[i]); if (ok.length) focusPoints(ok, ok.length > 1 ? 110 : 60); else goHome(true); },
+      highlight: ids => {
+        const set = ids && ids.length ? new Set(ids) : null;
+        Object.values(pinEls).forEach(p => { const dim = !!set && !set.has(p.card.dataset.id); p.card.classList.toggle('is-dim', dim); p.dot.classList.toggle('is-dim', dim); });
+      },
+      mark: (ids, cls) => Object.values(pinEls).forEach(p => p.card.classList.toggle(cls, (ids || []).includes(p.card.dataset.id)))
     };
+    root.dispatchEvent(new CustomEvent('skm:ready', { bubbles: true }));
   }
 
   /* =========================================================
